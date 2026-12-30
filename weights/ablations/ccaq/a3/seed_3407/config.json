@@ -1,0 +1,113 @@
+{
+  "status": "COMPLETED",
+  "protocol": "P39.3 inherits P39.2 frozen protocol + P37 ablation definition",
+  "dataset": "CCAQ",
+  "dataset_key": "ccaq",
+  "run_seed": 3407,
+  "model_init_seed": 4107,
+  "data": {
+    "his_path": "AirForecast-TPF/src_raw/CauAir_official/datagagnn/24_24/all/his.npz",
+    "his_sha256": "27c8c2d427ab763d50a7e28a70b201eff5f06014b8eabf1801d354bf44c9959f",
+    "mean": 70.91013318267154,
+    "std": 47.953018531416205,
+    "shape": [
+      20373,
+      209,
+      10
+    ],
+    "split_counts": {
+      "train": 12196,
+      "val": 4065,
+      "test": 4065
+    },
+    "official_split_target_overlap": 23,
+    "data_leakage_risk_note": "Official splits retain 23-window target overlap; inherited from P39.0-R2, disclosed.",
+    "split_paths": {
+      "train": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/datagagnn_idx_train.npy",
+      "val": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/datagagnn_idx_val.npy",
+      "test": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/datagagnn_idx_test.npy"
+    },
+    "split_sha256": {
+      "train": "70b9da05ffa746a45d272dc6433709b9db52470bc229497f1f7a6b7beed7fc10",
+      "val": "fd6b2675c7e6b0263b2b99f28ca48afd2c0e1945d3fb018934b050b41f07e2b2",
+      "test": "e5aa0897fa19b8c24d8321afa589f90a6d75da174e1598f2f3eb6db0252e4cec"
+    }
+  },
+  "model": {
+    "name": "SQRNet V30.0-A3",
+    "ablation_variant": "a3",
+    "ablation_source": "SQRNet_V30_Ablation_Server_Code_P37/src/models/sqrnet_v300.py",
+    "ablation_source_sha256": "9703eb00a3032d33cdd22fd074d529478493f3d18b66a7441ca1cb4a961329e4",
+    "nodes": 209,
+    "features": 10,
+    "covariates": 9,
+    "step_hours": 1,
+    "dim": 128,
+    "heads": 4,
+    "rank": 108,
+    "eps_raw_frozen_train_q05": 4.4315788787947925,
+    "eps_normalized_official_std": 0.09241501399732456,
+    "eps_normalized_p36_trainonly_std": 0.09245673703814335,
+    "params": 331983,
+    "evaluator": "EMA",
+    "ema_beta": 0.995,
+    "trend_loss": {
+      "beta": 10.0,
+      "weight": 0.1,
+      "type": "SmoothL1 first-difference"
+    }
+  },
+  "training": {
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 0.0001,
+    "scheduler": "MultiStepLR",
+    "milestones": [
+      1,
+      38,
+      46,
+      54,
+      62,
+      70,
+      80
+    ],
+    "gamma": 0.5,
+    "clip_grad_norm": 5.0,
+    "batch_size": 64,
+    "microbatch": 32,
+    "effective_batch": 64,
+    "max_epochs": 100,
+    "patience": 30,
+    "fp32": true,
+    "amp": false,
+    "selection": "lowest noisy Val masked MAE (official Val loader)",
+    "data_order": "same official IndexedDataLoader np.random.permutation seeded 42 as P39.0-R2 CauAir",
+    "init_convention": "V30 original make_model: torch.manual_seed(seed+700)"
+  },
+  "noise": {
+    "formula": "zf_noisy = zf * (1 + delta); delta ~ N(0, 0.025^2), clipped [-0.05,+0.05]",
+    "space": "official standardized covariate space",
+    "channels": "future real weather only; exclude last two time-encoding channels",
+    "train_rng": "SeedSequence([42,1,epoch,window_pos,0x39]); dynamic per epoch/window; independent of batch partition",
+    "val_rng": "SeedSequence([42,2,window_pos,0x39]); fixed per window; independent of batch partition/model",
+    "test_rng": "SeedSequence([42,3,window_pos,0x39]); fixed per window; independent of batch partition/model",
+    "val_fixed_noise_shape": [
+      4065,
+      24,
+      209,
+      9
+    ],
+    "val_fixed_noise_sha256": "5b40da770198c48ed42d2dcf468fffe084378b61eb59a3edc35f66f700acd189",
+    "shared_val_noise_with_p39_0_cauair": false,
+    "test_fixed_noise_sha256": "408a0f87aef475fe8fec0868d269575da11e70e3cc32bf73adf6b7328627a355",
+    "shared_test_noise_with_p39_0_cauair": false
+  },
+  "official_loader": {
+    "train_keep": 12160,
+    "train_drop": 36,
+    "val_keep": 4032,
+    "val_drop": 33,
+    "test_keep": 4032,
+    "test_drop": 33
+  }
+}

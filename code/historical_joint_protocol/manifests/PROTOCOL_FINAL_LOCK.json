@@ -1,0 +1,78 @@
+{
+  "name": "Protocol-C-Aligned formal freeze from P34.2-L",
+  "provenance": "Four actual 5-epoch P34.2 runs; same configs had max_epochs=100 and were paused at epoch 5 by admission-only CLI",
+  "shared_training": {
+    "batch_size": 64,
+    "validation_batch": 64,
+    "max_epochs": 100,
+    "early_stop_min_epoch": 1,
+    "patience": 30,
+    "min_delta": 0.0,
+    "optimizer": "Adam",
+    "initial_lr": 0.01,
+    "weight_decay": 0.0001,
+    "milestones": [
+      1,
+      38,
+      46,
+      54,
+      62,
+      70,
+      80
+    ],
+    "gamma": 0.5,
+    "gradient_clip_norm": 5.0,
+    "amp": "off",
+    "microbatch": 32,
+    "num_workers": 0,
+    "checkpoint_selection": "lowest official full-batch Validation MAE",
+    "train_drop_last": true,
+    "val_metric_drop_last": true,
+    "research_early_stop_epoch": 999
+  },
+  "seed": 42,
+  "history_steps": 24,
+  "forecast_steps": 24,
+  "knowair_step_hours": 3,
+  "knowair_forecast_hours": 72,
+  "ccaq_step_hours": 1,
+  "ccaq_forecast_hours": 24,
+  "model_specific": {
+    "CauAir": "official architecture, physical masked MAE, no EMA",
+    "V30": "frozen V30 SER, physical masked MAE plus 0.1 trend SmoothL1 beta10, EMA 0.995"
+  },
+  "future_inputs": "same non-target published covariates for both models, conditional forecast only",
+  "selection": "single lowest physical pooled Val MAE checkpoint; no Test access during training",
+  "evaluation": "same checkpoint, full official Test index and official loader tail-truncated subset; pooled, horizon-average, per-horizon, segments",
+  "paper_exact_noise": "UNKNOWN",
+  "matrix": [
+    {
+      "dataset": "knowair",
+      "model": "cauair",
+      "config_path": "configs/knowair_cauair.json",
+      "config_sha256": "902071f30eca8becc15cd89e8ad0bd3be62963211b2673a374e4c66782602957",
+      "p34_2_resolved_sha256": "7371be801b2ba9bf9590303cae375ff140283d4f4c93b9115a910ce0ba1e63d5"
+    },
+    {
+      "dataset": "knowair",
+      "model": "sqrnet_v300",
+      "config_path": "configs/knowair_sqrnet_v300.json",
+      "config_sha256": "78684589c0209f8208d1414801da39ff8f363c66a955851887c92961849faa85",
+      "p34_2_resolved_sha256": "b001eb776bdfcce944f66b140134656570ca25b9c5b07af342d57f5f96801434"
+    },
+    {
+      "dataset": "ccaq",
+      "model": "cauair",
+      "config_path": "configs/ccaq_cauair.json",
+      "config_sha256": "b7c63145ee638b37f1b85174a2588d85fa49500516538124f5734a4a077de957",
+      "p34_2_resolved_sha256": "c397c8f8953defe7ab8564817952df2f35f4654b728ba8e75716534793cb5b9c"
+    },
+    {
+      "dataset": "ccaq",
+      "model": "sqrnet_v300",
+      "config_path": "configs/ccaq_sqrnet_v300.json",
+      "config_sha256": "d925f238e4e03075aafbd271132fcddf3c58fdb3f0dae4c3ec0497dba2b6f175",
+      "p34_2_resolved_sha256": "0c3d89da8be6885200769ac9823642e0ca8f398c26b10aa2312dc16410b5cad4"
+    }
+  ]
+}

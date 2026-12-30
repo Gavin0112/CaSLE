@@ -1,0 +1,2 @@
+# Preserve archived files byte-for-byte so MANIFEST_SHA256.csv remains valid.
+* -text

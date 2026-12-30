@@ -1,0 +1,14 @@
+{
+  "knowair": {
+    "his_sha256": "ac360c2b023757ee8c691d7d3e222cc800eac33f232a615ebb3d2dd0e01ecb8f",
+    "adj_sha256": "67216bdcc451dbff0049eaeba73b0ec909c93ea5a746516fbdd0c5398a5f35be",
+    "test_first_anchor": 9336,
+    "official_path": "third_party/CauAir_official/data_knowair/24_24/all/his.npz"
+  },
+  "ccaq": {
+    "his_sha256": "27c8c2d427ab763d50a7e28a70b201eff5f06014b8eabf1801d354bf44c9959f",
+    "adj_sha256": "54a17e370eb61d370dc01ba20032178255df6390f428441e88e30e4acef2ff73",
+    "test_first_anchor": 16284,
+    "official_path": "third_party/CauAir_official/datagagnn/24_24/all/his.npz"
+  }
+}

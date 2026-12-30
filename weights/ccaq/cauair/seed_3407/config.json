@@ -1,0 +1,98 @@
+{
+  "status": "COMPLETED",
+  "dataset": "CCAQ",
+  "dataset_key": "ccaq",
+  "seed": 3407,
+  "protocol": "P39.0-R2 confirmed",
+  "data": {
+    "his_path": "AirForecast-TPF/src_raw/CauAir_official/datagagnn/24_24/all/his.npz",
+    "his_sha256": "27c8c2d427ab763d50a7e28a70b201eff5f06014b8eabf1801d354bf44c9959f",
+    "mean": 70.91013318267154,
+    "std": 47.953018531416205,
+    "shape": [
+      20373,
+      209,
+      10
+    ],
+    "split_paths": {
+      "train": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/datagagnn_idx_train.npy",
+      "val": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/datagagnn_idx_val.npy",
+      "test": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/datagagnn_idx_test.npy"
+    },
+    "split_sha256": {
+      "train": "70b9da05ffa746a45d272dc6433709b9db52470bc229497f1f7a6b7beed7fc10",
+      "val": "fd6b2675c7e6b0263b2b99f28ca48afd2c0e1945d3fb018934b050b41f07e2b2",
+      "test": "e5aa0897fa19b8c24d8321afa589f90a6d75da174e1598f2f3eb6db0252e4cec"
+    },
+    "split_counts": {
+      "train": 12196,
+      "val": 4065,
+      "test": 4065
+    },
+    "official_split_target_overlap": 23,
+    "data_leakage_risk_note": "Official splits retain 23-window target overlap between Train/Val and Val/Test, as in original CauAir protocol; disclosed as data leakage risk per P39.0-R2."
+  },
+  "model": {
+    "name": "official CauAir",
+    "nodes": 209,
+    "input_dim": 10,
+    "dim": 128,
+    "head": 4,
+    "rank": 108,
+    "tod": 24,
+    "seq_len": 24,
+    "horizon": 24,
+    "output_dim": 1,
+    "dropout_actual": 0.3,
+    "params": 1747250
+  },
+  "training": {
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 0.0001,
+    "scheduler": "MultiStepLR",
+    "milestones": [
+      1,
+      38,
+      46,
+      54,
+      62,
+      70,
+      80
+    ],
+    "gamma": 0.5,
+    "clip_grad_norm": 5.0,
+    "loss": "official masked_mae (physical)",
+    "max_epochs": 100,
+    "patience": 30,
+    "batch_size": 64,
+    "fp32": true,
+    "amp": false,
+    "selection": "best noisy Val masked MAE (official Val loader)"
+  },
+  "noise": {
+    "formula": "zf_noisy = zf * (1 + delta); delta ~ N(0, 0.025^2), clipped [-0.05,+0.05]",
+    "space": "official standardized covariate space",
+    "channels": "future real meteorological covariates only; exclude last two time-encoding channels",
+    "weather_channels_original": "CCAQ 1..7",
+    "history_and_target": "unchanged",
+    "train_rng": "dynamic per-window per-epoch; SeedSequence([42,1,epoch,window_pos,0x39]); independent of batch partition",
+    "val_rng": "fixed per-window; SeedSequence([42,2,window_pos,0x39]); independent of batch partition/model",
+    "test_rng": "fixed per-window; SeedSequence([42,3,window_pos,0x39]); independent of batch partition/model",
+    "val_fixed_noise_shape": [
+      4065,
+      24,
+      209,
+      9
+    ],
+    "val_fixed_noise_sha256": "5b40da770198c48ed42d2dcf468fffe084378b61eb59a3edc35f66f700acd189"
+  },
+  "official_loader": {
+    "train_keep": 12160,
+    "train_drop": 36,
+    "val_keep": 4032,
+    "val_drop": 33,
+    "test_keep": 4032,
+    "test_drop": 33
+  }
+}

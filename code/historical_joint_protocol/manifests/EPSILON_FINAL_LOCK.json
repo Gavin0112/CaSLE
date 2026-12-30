@@ -1,0 +1,36 @@
+{
+  "basis": "Train-only physical target windows; q05 of per-window population std; no Val/Test statistics",
+  "knowair": {
+    "eps_raw": 6.668750252843586,
+    "target_std": 49.15580617258201,
+    "eps_normalized": 0.13566556572035762,
+    "forward_hook": {
+      "buffer_local_eps": 0.13566556572914124,
+      "history_project_first_channel_max_abs": 0.0,
+      "first_batch_target_std_normalized": 1.0823129415512085,
+      "first_batch_local_scale_mean": 1.092890739440918,
+      "eps_divided_by_scaler_again_inside_forward": false
+    }
+  },
+  "ccaq": {
+    "eps_raw": 4.4315788787947925,
+    "target_std": 47.93137872653378,
+    "eps_normalized": 0.09245673703814335,
+    "physical_divided_by_train_std": 0.09245673703814336,
+    "path_difference": 1.3877787807814457e-17,
+    "model_buffer_value": 0.09245673567056656,
+    "forward_history_project_target_max_abs": 0.0,
+    "forward_output_finite": true,
+    "forward_output_shape": [
+      1,
+      24,
+      209,
+      1
+    ]
+  },
+  "p33_claimed_values_not_verified_in_server_files": {
+    "knowair": 0.0027571901,
+    "ccaq": 0.0019280691
+  },
+  "server_usage_status": "UNKNOWN: local workspace contains no original P33 server run artifacts"
+}

@@ -1,0 +1,188 @@
+{
+  "status": "COMPLETED",
+  "phase": "P39.6",
+  "comparison_role": "DAG-Adapted seed42 vs frozen P39.0/P39.1 seed42 (no V30/CauAir changes)",
+  "dataset": "KnowAir",
+  "dataset_key": "knowair",
+  "seed": 3407,
+  "protocol": "P39.0-R2 official data/splits/scaler/noise/task/eval + P38.1 accepted DAG adapter/config",
+  "adapter_source": {
+    "adapter_path": "P38_1_Final_Baseline_Comparison/baseline_code/adapters/dag.py",
+    "adapter_sha256": "5522ae7248e2e78d2070c576fc97055aaee6a706e6eb466f3f8b03fafe0a7c52",
+    "dag_model_path": "P38_0_Baseline_Reproduction_Preparation/P38_0_R1_Directed_Baseline_Preparation/official_repositories/DAG/ts_benchmark/baselines/dag/models/dag_model.py",
+    "dag_model_sha256": "d26c3d861f10faeb6a48ea7ffe9064ec385e3152e584eca8cc96862d408dec79"
+  },
+  "prediction_index_protocol": {
+    "history_offsets": "anchor-23..anchor",
+    "target_offsets": "anchor+1..anchor+24",
+    "target_indices": "anchors + 1..24",
+    "adapter_output_slice": "last H steps when out.shape[1] != H (P38.1 adapters/dag.py)",
+    "official_test_index_path": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/data_knowair_idx_test.npy",
+    "official_test_index_sha256": "13426553c82fd82bf7528286a32a34f32032d1a3caac40da1c50a4d72b48ac67",
+    "test_index_lock_match": true,
+    "anchors_equal_frozen_p39_reference": true
+  },
+  "future_covariate_branch": {
+    "input": "fut_cov = Y[...,1:] normalized future non-target channels; target channel 0 excluded",
+    "future_target_used_as_input": false,
+    "weather_noise_channels": "first C-2 channels of fut_cov; last two time-encoding channels unperturbed",
+    "history_branch": "hist = X (anchor-23..anchor), all channels unchanged by noise",
+    "isolation_check": {
+      "output_shape": [
+        2,
+        24,
+        184,
+        1
+      ],
+      "future_target_changed_max_abs": 124.58200073242188,
+      "output_max_abs_diff": 0.0,
+      "isolated": true
+    }
+  },
+  "hardware_record": "P39_6_Baseline_Perturbation_Comparison/runs/dag/knowair/seed_3407/hardware.json",
+  "data": {
+    "his_path": "AirForecast-TPF/src_raw/CauAir_official/data_knowair/24_24/all/his.npz",
+    "mean": 57.40391702774043,
+    "std": 49.20427988263978,
+    "shape": [
+      11688,
+      184,
+      13
+    ],
+    "split_paths": {
+      "train": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/data_knowair_idx_train.npy",
+      "val": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/data_knowair_idx_val.npy",
+      "test": "AirForecast-TPF/deployment_audit/P8_2_1_Paper_Protocol_Audit/official_cauair_ref/idx/data_knowair_idx_test.npy"
+    },
+    "split_counts": {
+      "train": 6985,
+      "val": 2328,
+      "test": 2328
+    },
+    "official_val_keep": 2304,
+    "official_test_keep": 2304,
+    "train_keep_batch2": 6984
+  },
+  "model": {
+    "name": "DAG",
+    "adapter": "P38 adapters.dag.DAGAdapter",
+    "params": 185853,
+    "arch": {
+      "d_model": 64,
+      "d_ff": 128,
+      "n_heads": 4,
+      "e_layers": 1,
+      "dropout": 0.0,
+      "patch_len": 8,
+      "stride": 8
+    },
+    "loss": {
+      "type": "masked_mae_normalized",
+      "aux_causality": true,
+      "beta": 0.1
+    }
+  },
+  "training": {
+    "batch_size": 2,
+    "epochs": 50,
+    "patience": 5,
+    "min_delta": 0.0,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "scheduler": {
+      "type": "dag_type3",
+      "gamma": 0.9
+    },
+    "grad_clip": null,
+    "val_batch": 16,
+    "optimizer": "Adam",
+    "selection": "noisy official Val pooled masked MAE",
+    "data_order": "P39.0/P39.2 official IndexedDataLoader np.random.permutation, seeded run seed"
+  },
+  "noise": {
+    "formula": "zf_noisy = zf * (1 + delta); delta ~ N(0, 0.025^2), clipped [-0.05,+0.05]",
+    "space": "official standardized covariate space",
+    "channels": "future real meteorological covariates only; exclude last two time-encoding channels",
+    "history_and_target": "unchanged",
+    "train_rng": "SeedSequence([3407,1,epoch,window_pos,0x39]); dynamic per epoch/window",
+    "val_rng": "SeedSequence([3407,2,window_pos,0x39]); fixed per window",
+    "test_rng": "SeedSequence([3407,3,window_pos,0x39]); fixed per window",
+    "val_fixed_noise_shape": [
+      2328,
+      24,
+      184,
+      12
+    ],
+    "val_fixed_noise_sha256": "82d79db88a7e820f562bfb7b5e95929a3a8b7eedf80f39ff289329e2bc18efd9",
+    "test_fixed_noise_shape": [
+      2328,
+      24,
+      184,
+      12
+    ],
+    "test_fixed_noise_sha256": "9788068778ccd349ef499100cffc66228ec8b6928e7964874a00dbc9c9c0dedb",
+    "reference_name": "P39.2 V30 seed3407",
+    "reference_val_sha256": "82d79db88a7e820f562bfb7b5e95929a3a8b7eedf80f39ff289329e2bc18efd9",
+    "reference_test_sha256": "9788068778ccd349ef499100cffc66228ec8b6928e7964874a00dbc9c9c0dedb",
+    "shared_val_noise_with_reference": true,
+    "shared_test_noise_with_reference": true
+  },
+  "actual_epochs": 34,
+  "stop_reason": "early_stopping",
+  "best_epoch": 29,
+  "best_val_loss": 18.814619064331055,
+  "verification": {
+    "path": "P39_6_Baseline_Perturbation_Comparison/runs/dag/knowair/seed_3407/verification.json",
+    "all_ok": true,
+    "checks": {
+      "test_index_lock_match": true,
+      "anchors_equal_frozen_p39_reference": true,
+      "truth_equal_frozen_p39_reference_all_combos": true,
+      "anchors_equal_frozen_p39_reference_all_combos": true,
+      "future_target_isolation_verified": true,
+      "future_target_used_as_input": false,
+      "val_noise_shared_with_reference": true,
+      "test_noise_shared_with_reference": true,
+      "best_checkpoint_selected_on_noisy_val": true,
+      "single_best_checkpoint_for_all_test_combos": true
+    }
+  },
+  "test_results_summary": {
+    "noisy_full": {
+      "n_windows": 2328,
+      "coverage": "full",
+      "noise_mode": "noisy",
+      "MAE_HA": 14.964509765307108,
+      "RMSE_HA": 23.138575315475464,
+      "MAPE_HA_pct": 51.96934392054876,
+      "pooled_MAE": 14.964510917663574
+    },
+    "clean_full": {
+      "n_windows": 2328,
+      "coverage": "full",
+      "noise_mode": "clean",
+      "MAE_HA": 14.963884393374125,
+      "RMSE_HA": 23.14433793226878,
+      "MAPE_HA_pct": 51.91670581698418,
+      "pooled_MAE": 14.963883399963379
+    },
+    "noisy_official_loader": {
+      "n_windows": 2304,
+      "coverage": "official_loader",
+      "noise_mode": "noisy",
+      "MAE_HA": 14.98400104045868,
+      "RMSE_HA": 23.1840740442276,
+      "MAPE_HA_pct": 52.09887971480688,
+      "pooled_MAE": 14.983999252319336
+    },
+    "clean_official_loader": {
+      "n_windows": 2304,
+      "coverage": "official_loader",
+      "noise_mode": "clean",
+      "MAE_HA": 14.983571807543436,
+      "RMSE_HA": 23.190071264902752,
+      "MAPE_HA_pct": 52.04677904645602,
+      "pooled_MAE": 14.983570098876953
+    }
+  }
+}
